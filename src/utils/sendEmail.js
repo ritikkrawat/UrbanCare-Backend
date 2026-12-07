@@ -10,6 +10,16 @@ const transporter = nodemailer.createTransport({
   },
 });
 
+// Wraps a nodemailer error so callers can tell "email failed" apart from other errors,
+// while keeping the real SMTP reason (e.g. EAUTH 535 = Gmail rejected EMAIL_USER/EMAIL_PASS).
+const emailError = (error) => {
+  const err = new Error(`Email failed: ${error.code || ""} ${error.message}`.trim());
+  err.code = "EMAIL_FAILED";
+  err.smtpCode = error.code;
+  err.cause = error;
+  return err;
+};
+
 const sendOTPEmail = async (to, otp, type = "reset") => {
   try {
     const isRegistration = type === "register";
@@ -56,7 +66,7 @@ const sendOTPEmail = async (to, otp, type = "reset") => {
 
   } catch (error) {
     console.error("❌ Email sending failed:", error);
-    throw new Error("Email failed");
+    throw emailError(error);
   }
 };
 
@@ -107,7 +117,7 @@ const sendComplaintConfirmationEmail = async ({ to, name, complaintId, category,
     });
   } catch (error) {
     console.error("❌ Complaint confirmation email failed:", error);
-    throw new Error("Email failed");
+    throw emailError(error);
   }
 };
 

@@ -207,6 +207,13 @@ const forgotPassword = async (req, res) => {
   } catch (error) {
     console.error("FORGOT PASSWORD ERROR:", error.message);
 
+    if (error.code === "EMAIL_FAILED") {
+      return res.status(503).json({
+        success: false,
+        message: "Could not send OTP email. Please try again later."
+      });
+    }
+
     res.status(500).json({
       success: false,
       message: "Server error"
@@ -343,6 +350,15 @@ const sendOtpForRegistration = async (req, res) => {
 
   } catch (error) {
     console.error("SEND OTP ERROR:", error.message);
+
+    if (error.code === "EMAIL_FAILED") {
+      // Don't leave an OTP behind that the user never received
+      delete otpStore[req.body.email];
+      return res.status(503).json({
+        success: false,
+        message: "Could not send OTP email. Please try again later."
+      });
+    }
 
     res.status(500).json({
       success: false,
