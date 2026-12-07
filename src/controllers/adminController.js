@@ -142,7 +142,7 @@ const getRecentUsers = async (req, res) => {
     const users = await User.find({ isDeleted: false })
       .sort({ createdAt: -1 })
       .limit(5)
-      .select("name email city createdAt");
+      .select("name email city district createdAt");
 
     res.status(200).json({ success: true, users });
   } catch (error) {

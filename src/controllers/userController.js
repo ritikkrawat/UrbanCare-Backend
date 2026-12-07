@@ -11,7 +11,9 @@ const updateProfile = async (req, res) => {
     let {
       name,
       gender,
+      state,
       district,
+      city,
       pincode,
       address1,
       address2,
@@ -21,6 +23,7 @@ const updateProfile = async (req, res) => {
 
     // ✅ Trim values
     name     = name?.trim();
+    city     = city?.trim();
     pincode  = pincode?.trim(); // ✅ added
     address1 = address1?.trim();
     address2 = address2?.trim();
@@ -30,7 +33,7 @@ const updateProfile = async (req, res) => {
     // ================= VALIDATION =================
 
     // ✅ Required fields — pincode added
-    if (!name || !gender || !district || !pincode || !address1 || !mobile || !email) {
+    if (!name || !gender || !district || !city || !pincode || !address1 || !mobile || !email) {
       return res.status(400).json({
         success: false,
         message: "All required fields must be filled"
@@ -98,7 +101,9 @@ const updateProfile = async (req, res) => {
 
     user.name     = name;
     user.gender   = gender;
+    if (state) user.state = state;
     user.district = district;
+    user.city     = city;
     user.pincode  = pincode;  // ✅ no longer fallback to "" since it's required
     user.mobile   = mobile;
     user.email    = email;
@@ -141,7 +146,9 @@ const getProfile = async (req, res) => {
       user: {
         name:     user.name,
         gender:   user.gender,
+        state:    user.state,
         district: user.district,
+        city:     user.city,
         pincode:  user.pincode,
         mobile:   user.mobile,
         email:    user.email,

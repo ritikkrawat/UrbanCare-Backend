@@ -16,6 +16,7 @@ const registerUser = async (req, res) => {
       address2,
       state,
       district,
+      city,
       pincode
     } = req.body;
 
@@ -72,6 +73,7 @@ const registerUser = async (req, res) => {
       address2,
       state,
       district,
+      city: city?.trim(),
       pincode
     });
 
