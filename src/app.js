@@ -27,6 +27,14 @@ const authLimiter = rateLimit({            // ← ADD
   message: { success: false, message: "Too many auth attempts, please try again later." }
 });
 
+// Same limit as citizen login, but its own counter so citizen logins
+// from the same IP don't use up the admin's attempts.
+const adminLoginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,                                 // strict: 10 admin login attempts per IP
+  message: { success: false, message: "Too many login attempts, please try again later." }
+});
+
 const complaintLimiter = rateLimit({       // ← ADD
   windowMs: 15 * 60 * 1000,
   max: 20,                                 // moderate: 20 submissions per IP
@@ -66,6 +74,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use("/api/auth", authLimiter, authRoutes);           // ← CHANGED
 app.use("/api/user", userRoutes);
 app.use("/api/complaint", complaintLimiter, complaintRoutes); // ← CHANGED
+app.post("/api/admin/login", adminLoginLimiter);       // login only: other admin routes need a valid token
 app.use("/api/admin", adminRoutes);
 app.use("/api/cloudinary", cloudinaryRoutes);
 
